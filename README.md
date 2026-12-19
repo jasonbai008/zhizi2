@@ -39,7 +39,8 @@ Powered by Gemini。
 npx serve .
 ```
 
-对话请求发往 `https://agent.jasonbai.dpdns.org/api/chat`（POST JSON，响应为 SSE）。
+旧接口：`https://agent.jasonbai.dpdns.org/api/chat`  
+对话请求发往 `https://baiapi.netlify.app/api/agent`（POST JSON，响应为 SSE）。
 
 请求体大致为：
 

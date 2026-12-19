@@ -1,0 +1,2143 @@
+<!doctype html>
+<html lang="zh-CN" class="is-loading">
+
+<head>
+  <!-- 页面元信息 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
+  <style>
+    html.is-loading .app {
+      visibility: hidden;
+    }
+
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 80% 60% at 12% -8%, rgba(75, 139, 255, 0.42), transparent 52%),
+        radial-gradient(ellipse 70% 50% at 96% 4%, rgba(224, 124, 255, 0.36), transparent 50%),
+        linear-gradient(160deg, #eef4ff 0%, #f4efff 48%, #f7f3ff 100%);
+      /* 开启 GPU 加速 */
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .page-loader-logo {
+      width: 72px;
+      height: 72px;
+      animation: pageLoaderSpin 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pageLoaderSpin {
+      0% {
+        transform: scale(0.78) rotate(0deg);
+      }
+
+      50% {
+        transform: scale(1.18) rotate(180deg);
+      }
+
+      100% {
+        transform: scale(0.78) rotate(360deg);
+      }
+    }
+  </style>
+  <title>智子 2.0</title>
+  <!-- 站点图标 -->
+  <link rel="shortcut icon" href="./gemini-logo-small.png" type="image/x-icon" />
+  <!-- 代码高亮主题（配合 highlight.js） -->
+  <link rel="stylesheet" href="./github.min.css" />
+  <!-- ========== 页面样式 ========== -->
+  <style>
+    /* 主题色与通用变量（Gemini 星芒：蓝 / 青 / 紫 / 粉） */
+    :root {
+      --bg: #eef3ff;
+      --panel: rgba(255, 255, 255, 0.58);
+      --border: rgba(139, 124, 255, 0.22);
+      --text: #1c2030;
+      --text-2: #4a4f66;
+      --text-3: #7a8098;
+      --brand: #4b8bff;
+      --brand-2: #8b7cff;
+      --brand-3: #e07cff;
+      --brand-soft: rgba(75, 139, 255, 0.14);
+      --user-bubble: linear-gradient(135deg, rgba(75, 139, 255, 0.38) 0%, rgba(139, 124, 255, 0.32) 52%, rgba(224, 124, 255, 0.28) 100%);
+      --code-bg: rgba(255, 255, 255, 0.55);
+      --shadow: 0 8px 32px rgba(75, 139, 255, 0.12), 0 2px 8px rgba(139, 124, 255, 0.08);
+      --radius: 18px;
+      --scrollbar: rgba(139, 124, 255, 0.42);
+      --scrollbar-hover: rgba(75, 139, 255, 0.62);
+      --grad-main: linear-gradient(135deg, #4b8bff 0%, #4ecdc4 32%, #8b7cff 64%, #e07cff 100%);
+      --grad-btn: linear-gradient(135deg, #4893fc 0%, #8b7cff 55%, #bd99fe 100%);
+      --grad-warm: linear-gradient(135deg, #ff8a8a 0%, #e07cff 100%);
+      --glass: rgba(255, 255, 255, 0.48);
+      --glass-strong: rgba(255, 255, 255, 0.72);
+    }
+
+    /* 全局盒模型和滚动条 */
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background-clip: padding-box;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-hover);
+      background-clip: padding-box;
+    }
+
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* 页面基底 */
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 90% 70% at 8% -12%, rgba(75, 139, 255, 0.48), transparent 55%),
+        radial-gradient(ellipse 70% 55% at 100% -4%, rgba(224, 124, 255, 0.4), transparent 52%),
+        radial-gradient(ellipse 55% 45% at 88% 108%, rgba(78, 205, 196, 0.32), transparent 50%),
+        radial-gradient(ellipse 45% 40% at -6% 88%, rgba(189, 153, 254, 0.38), transparent 48%),
+        linear-gradient(165deg, #eaf2ff 0%, #f3efff 42%, #f8f4ff 100%);
+      background-attachment: fixed;
+    }
+
+    /* 应用主容器：居中列布局 */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* 顶栏：窄屏贴边直角，宽屏悬浮圆角 */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(232, 240, 255, 0.38) 50%, rgba(245, 232, 255, 0.4) 100%);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    @media (min-width: 720px) {
+      .header {
+        margin: 12px 14px 0;
+        padding: 12px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.58);
+        border-radius: 22px;
+        box-shadow: 0 10px 32px rgba(75, 139, 255, 0.14), 0 2px 10px rgba(139, 124, 255, 0.08);
+        top: 10px;
+      }
+    }
+
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--grad-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(75, 139, 255, 0.35);
+    }
+
+    .header h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 650;
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header .sub {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-left: 2px;
+    }
+
+    .header .spacer {
+      flex: 1;
+    }
+
+    /* 顶栏图标按钮（新建对话） */
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: var(--grad-btn);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s transform, 0.2s box-shadow, 0.2s filter;
+      box-shadow: 0 4px 14px rgba(75, 139, 255, 0.28);
+    }
+
+    .icon-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(139, 124, 255, 0.4);
+    }
+
+    /* 消息区 */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px 20px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .messages {
+        scrollbar-color: transparent transparent;
+      }
+
+      .messages::-webkit-scrollbar-thumb {
+        background: transparent;
+        background-clip: padding-box;
+      }
+
+      .messages:hover,
+      .messages:focus-within {
+        scrollbar-color: var(--scrollbar) transparent;
+      }
+
+      .messages:hover::-webkit-scrollbar-thumb,
+      .messages:focus-within::-webkit-scrollbar-thumb {
+        background: var(--scrollbar);
+        background-clip: padding-box;
+      }
+
+      .messages:hover::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-hover);
+        background-clip: padding-box;
+      }
+    }
+
+    /* 欢迎页（无对话时居中展示） */
+    .welcome {
+      margin: auto;
+      text-align: center;
+      color: var(--text-3);
+      max-width: 460px;
+    }
+
+    .welcome .big {
+      font-size: 22px;
+      font-weight: 650;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo-bounce {
+      width: 28px;
+      height: 28px;
+      vertical-align: middle;
+      margin-left: 6px;
+      transform-origin: center center;
+      /* 开启 GPU 加速 */
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    html.page-ready .logo-bounce {
+      animation: logoBounceIn 2s cubic-bezier(0.22, 0.8, 0.32, 1) both;
+    }
+
+    @keyframes logoBounceIn {
+      0% {
+        transform: scale(0.2) rotate(0deg);
+        opacity: 0;
+      }
+
+      55% {
+        transform: scale(1.5) rotate(780deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1) rotate(720deg);
+        opacity: 1;
+      }
+    }
+
+    .welcome .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .welcome .chip {
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(232, 240, 255, 0.5) 50%, rgba(248, 232, 255, 0.5) 100%);
+      backdrop-filter: blur(12px) saturate(1.3);
+      -webkit-backdrop-filter: blur(12px) saturate(1.3);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: 0.2s transform, 0.2s box-shadow, 0.2s color, 0.2s border-color;
+      box-shadow: 0 4px 16px rgba(75, 139, 255, 0.1);
+    }
+
+    .welcome .chip:hover {
+      border-color: rgba(139, 124, 255, 0.45);
+      color: #4b4a8c;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(139, 124, 255, 0.22);
+    }
+
+    /* 单条消息行：头像 + 气泡 */
+    .msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .msg.user {
+      flex-direction: row-reverse;
+    }
+
+    /* 头像 */
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .avatar.ai {
+      background: var(--grad-main);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(75, 139, 255, 0.35);
+    }
+
+    .avatar.me {
+      background: var(--grad-btn);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(139, 124, 255, 0.28);
+    }
+
+    /* 气泡容器（用户靠右、AI 靠左） */
+    .bubble-wrap {
+      max-width: 89%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg.user .bubble-wrap {
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .msg.ai .bubble-wrap {
+      max-width: 100%;
+    }
+
+    /* 提问操作栏和下方 AI 气泡之间不要留出整段消息间距 */
+    .msg.user + .msg.ai {
+      margin-top: -14px;
+    }
+
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bubble);
+      color: var(--text);
+      white-space: pre-wrap;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(14px) saturate(1.25);
+      -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      box-shadow: 0 8px 24px rgba(75, 139, 255, 0.16);
+    }
+
+    /* AI 回答：无气泡框，直接铺在页面上 */
+    .msg.ai .bubble {
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 4px 2px 6px;
+      border-radius: 0;
+    }
+
+    /* 附件预览 */
+    .attach-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .attach-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 220px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(232, 240, 255, 0.5));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .attach-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .attach-item .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .msg.user .attach-item {
+      background: var(--grad-btn);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* 思考过程 */
+    .thinking {
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(232, 240, 255, 0.38) 50%, rgba(248, 232, 255, 0.4) 100%);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      overflow: hidden;
+    }
+
+    .thinking summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .thinking summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .thinking summary .arrow {
+      transition: 0.2s;
+      color: var(--text-3);
+    }
+
+    .thinking[open] summary .arrow {
+      transform: rotate(90deg);
+    }
+
+    .thinking:not([open]) .think-body {
+      display: none;
+    }
+
+    .thinking .think-body {
+      padding: 0 10px 12px 14px;
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.65;
+      border-top: 1px dashed var(--border);
+      margin-top: -2px;
+      padding-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-gutter: stable;
+    }
+
+    .thinking .think-body.md h1,
+    .thinking .think-body.md h2,
+    .thinking .think-body.md h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin: 10px 0 6px;
+    }
+
+    .thinking .think-body.md p {
+      margin: 6px 0;
+    }
+
+    .thinking .think-body.md ul,
+    .thinking .think-body.md ol {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+
+    .thinking .think-body.md :not(pre)>code {
+      font-size: 12px;
+    }
+
+    .thinking .think-body.md pre {
+      padding: 10px;
+      margin: 8px 0;
+    }
+
+    .thinking .think-body.md pre code {
+      font-size: 12px;
+    }
+
+    .thinking .think-body.md a {
+      color: var(--text-2);
+    }
+
+    .thinking .think-body .code-copy {
+      display: none;
+    }
+
+    .thinking .think-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .thinking .think-body::-webkit-scrollbar-thumb {
+      background: var(--scrollbar);
+      border-radius: 999px;
+    }
+
+    .think-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--grad-main);
+    }
+
+    /* 来源链接 */
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: -16px;
+    }
+
+    .sources .title {
+      font-size: 12px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 0 100%;
+    }
+
+    .sources a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #4a4a8c;
+      text-decoration: none;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(232, 240, 255, 0.48), rgba(248, 232, 255, 0.5));
+      backdrop-filter: blur(10px);
+      transition: 0.2s transform, 0.2s box-shadow;
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .sources a:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(75, 139, 255, 0.18);
+    }
+
+    .sources a .num {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--grad-btn);
+      color: #fff;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sources a .src-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* markdown 内容 */
+    .md p {
+      margin: 8px 0;
+    }
+
+    .md p:first-child {
+      margin-top: 0;
+    }
+
+    .md p:last-child {
+      margin-bottom: 0;
+    }
+
+    .md h1,
+    .md h2,
+    .md h3 {
+      margin: 16px 0 8px;
+      line-height: 1.4;
+    }
+
+    .md h1 {
+      font-size: 20px;
+    }
+
+    .md h2 {
+      font-size: 18px;
+    }
+
+    .md h3 {
+      font-size: 16px;
+    }
+
+    .md ul,
+    .md ol {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+
+    .md li {
+      margin: 4px 0;
+    }
+
+    .md a {
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .md blockquote {
+      margin: 8px 0;
+      padding: 4px 14px;
+      border-left: 3px solid transparent;
+      border-image: var(--grad-main) 1;
+      color: var(--text-2);
+      background: linear-gradient(90deg, rgba(75, 139, 255, 0.08), transparent);
+    }
+
+    .md table {
+      border-collapse: collapse;
+      margin: 10px 0;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .md th,
+    .md td {
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      text-align: left;
+    }
+
+    .md th {
+      background: linear-gradient(135deg, rgba(75, 139, 255, 0.12), rgba(139, 124, 255, 0.1));
+    }
+
+    .md :not(pre)>code {
+      background: linear-gradient(135deg, rgba(75, 139, 255, 0.12), rgba(224, 124, 255, 0.12));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      color: #7a3ab0;
+    }
+
+    .md pre {
+      position: relative;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(236, 242, 255, 0.55) 50%, rgba(248, 236, 255, 0.55) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .md pre code {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 13px;
+      background: none;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    .code-copy {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: var(--grad-btn);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      opacity: 0;
+      transition: 0.15s;
+    }
+
+    .md pre:hover .code-copy {
+      opacity: 1;
+    }
+
+    .code-copy:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 消息操作栏 */
+    .msg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+      width: 100%;
+    }
+
+    /* 用户提问：操作栏占位在气泡下方，避免盖住下一条消息 */
+    .msg.user .user-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      width: 100%;
+      min-height: 22px;
+      margin-top: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.15s, visibility 0.15s;
+    }
+
+    .msg.user .bubble-wrap:hover .user-actions,
+    .msg.user .bubble-wrap:focus-within .user-actions {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @media (hover: none) {
+      .msg.user .user-actions {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+    }
+
+    .act-btn {
+      border: none;
+      background: none;
+      color: var(--text-3);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .act-btn:hover {
+      color: #fff;
+      background: var(--grad-btn);
+    }
+
+    /* 等待回复：三点波浪跳动 */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 18px;
+      padding: 2px 0;
+      vertical-align: middle;
+    }
+
+    .typing-dots span {
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--grad-main);
+      animation: typing-bounce 0.9s ease-in-out infinite;
+    }
+
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes typing-bounce {
+
+      0%,
+      60%,
+      100% {
+        transform: translateY(0);
+      }
+
+      30% {
+        transform: translateY(-7px);
+      }
+    }
+
+    /* 输入区 */
+    .composer-wrap {
+      padding: 8px 16px 16px;
+    }
+
+    .composer {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(232, 240, 255, 0.5) 48%, rgba(248, 232, 255, 0.52) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 40px rgba(75, 139, 255, 0.14), 0 2px 10px rgba(139, 124, 255, 0.1);
+      padding: 10px 12px;
+      backdrop-filter: blur(20px) saturate(1.45);
+      -webkit-backdrop-filter: blur(20px) saturate(1.45);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .composer:focus-within {
+      border-color: rgba(139, 124, 255, 0.45);
+      box-shadow: 0 16px 44px rgba(139, 124, 255, 0.2), 0 0 0 3px rgba(75, 139, 255, 0.12);
+    }
+
+    .composer .previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* 输入区附件预览芯片 */
+    .preview-chip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(232, 240, 255, 0.55));
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 10px;
+      padding: 6px 26px 6px 8px;
+      font-size: 12px;
+      color: var(--text-2);
+      max-width: 180px;
+    }
+
+    .preview-chip img {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .preview-chip .fname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-chip .rm {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      cursor: pointer;
+      color: var(--text-3);
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 14px;
+    }
+
+    .preview-chip .rm:hover {
+      background: #ffe3e3;
+      color: #e03131;
+    }
+
+    /* 问题输入框 */
+    textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: none;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+      max-height: 200px;
+      padding: 4px 2px;
+    }
+
+    textarea::placeholder {
+      color: var(--text-3);
+    }
+
+    /* 输入区工具栏：附件 / 模型 / 思考 / 联网 / 发送 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* 工具栏按钮（思考 / 联网 / 上传） */
+    .tool-btn {
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(216, 232, 255, 0.5) 50%, rgba(236, 220, 255, 0.52) 100%);
+      color: var(--text-2);
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s transform, 0.2s box-shadow, 0.2s color, 0.2s background;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(75, 139, 255, 0.18);
+    }
+
+    .tool-btn.active {
+      background: var(--grad-btn);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(75, 139, 255, 0.32);
+    }
+
+    .tool-btn.round {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* 模型选择：自定义下拉，以便在选项旁展示能力图标 */
+    .model-picker {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .model-select {
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background-color: transparent;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b7cff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(216, 232, 255, 0.52) 50%, rgba(236, 220, 255, 0.55) 100%);
+      background-repeat: no-repeat, no-repeat;
+      background-position: right 10px center, 0 0;
+      background-size: 12px, 100% 100%;
+      color: var(--text-2);
+      height: 34px;
+      border-radius: 9px;
+      padding: 0 28px 0 10px;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      max-width: 188px;
+      font-family: inherit;
+    }
+
+    .model-select-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .model-picker.open .model-select {
+      box-shadow: 0 6px 16px rgba(75, 139, 255, 0.18);
+    }
+
+    .model-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 8px);
+      min-width: 188px;
+      max-width: min(220px, 80vw);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(236, 242, 255, 0.9) 52%, rgba(246, 238, 255, 0.92) 100%);
+      box-shadow: 0 14px 36px rgba(75, 139, 255, 0.2), 0 4px 12px rgba(139, 124, 255, 0.12);
+      backdrop-filter: blur(18px) saturate(1.3);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      z-index: 40;
+    }
+
+    .model-picker.open .model-menu {
+      display: block;
+    }
+
+    .model-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-family: inherit;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .model-option:hover {
+      background: rgba(75, 139, 255, 0.1);
+    }
+
+    .model-option.active {
+      background: rgba(139, 124, 255, 0.16);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .model-option-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .model-caps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .model-cap {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .model-cap.think,
+    .model-cap.search {
+      color: #4b8bff;
+      background: rgba(75, 139, 255, 0.14);
+    }
+
+    .toolbar .spacer {
+      flex: 1;
+    }
+
+    /* 发送 / 停止按钮 */
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: none;
+      cursor: pointer;
+      background: var(--grad-main);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s transform, 0.2s box-shadow, 0.2s filter;
+      box-shadow: 0 6px 18px rgba(75, 139, 255, 0.38);
+    }
+
+    .send-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .send-btn:disabled {
+      background: linear-gradient(135deg, #c9d4ea, #d5cce8);
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: none;
+      transform: none;
+    }
+
+    .send-btn.stop {
+      background: var(--grad-warm);
+    }
+
+    .send-btn.stop:hover {
+      filter: brightness(1.06);
+    }
+
+    .stop-icon {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stop-icon .stop-square {
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 2px;
+      z-index: 1;
+    }
+
+    .stop-icon .stop-ring {
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: stop-spin 0.85s linear infinite;
+    }
+
+    @keyframes stop-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 8px;
+    }
+
+    svg {
+      display: block;
+    }
+
+    /* 窄屏适配 */
+    @media (max-width: 640px) {
+      .messages {
+        padding: 16px 12px 8px;
+      }
+
+      .bubble-wrap {
+        max-width: 88%;
+      }
+
+      .header {
+        padding: 12px 14px;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow: none;
+        top: 0;
+      }
+
+      .composer-wrap {
+        padding: 6px 10px 12px;
+      }
+
+      .tool-btn .label {
+        display: none;
+      }
+
+      .tool-btn {
+        padding: 0 9px;
+      }
+
+      .model-select {
+        max-width: 168px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-loader" id="pageLoader">
+    <svg class="page-loader-logo" t="1787280764215" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="3640" width="128" height="128"><defs><linearGradient id="loaderGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4b8bff"/><stop offset="32%" stop-color="#4ecdc4"/><stop offset="64%" stop-color="#8b7cff"/><stop offset="100%" stop-color="#e07cff"/></linearGradient></defs><path d="M938.496 512.768c-228.864 13.824-411.989333 196.949333-425.813333 425.813333h-1.706667c-13.653333-228.864-196.821333-411.989333-425.642667-425.813333v-1.706667c228.821333-13.653333 411.989333-196.821333 425.813334-425.642666h1.706666c13.824 228.821333 196.992 411.989333 425.813334 425.813333v1.536h-0.170667z" fill="url(#loaderGrad)" p-id="3641" class="selected"></path></svg>
+  </div>
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        document.documentElement.classList.remove("is-loading");
+        document.documentElement.classList.add("page-ready");
+        document.getElementById("pageLoader").remove();
+      }, 2000);
+    });
+  </script>
+  <!-- ========== 应用主容器 ========== -->
+  <div class="app">
+    <!-- ========== 模块：顶栏 ========== -->
+    <header class="header">
+      <!-- Logo -->
+      <div class="logo">智</div>
+      <!-- 标题 -->
+      <div>
+        <h1>智子 2.0</h1>
+      </div>
+      <!-- 副标题 -->
+      <span class="sub">Powered by Gemini</span>
+      <div class="spacer"></div>
+      <!-- 新建对话按钮 -->
+      <button class="icon-btn" id="newChat" title="新建对话">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- ========== 模块：消息区 ========== -->
+    <main class="messages" id="messages">
+      <!-- 欢迎页（无对话时展示） -->
+      <div class="welcome" id="welcome">
+        <div class="big">你好，我是智子 2.0 <svg class="logo-bounce" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65 65"><mask id="maskme" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="65" height="65"><path d="M32.447 0c.68 0 1.273.465 1.439 1.125a38.904 38.904 0 001.999 5.905c2.152 5 5.105 9.376 8.854 13.125 3.751 3.75 8.126 6.703 13.125 8.855a38.98 38.98 0 005.906 1.999c.66.166 1.124.758 1.124 1.438 0 .68-.464 1.273-1.125 1.439a38.902 38.902 0 00-5.905 1.999c-5 2.152-9.375 5.105-13.125 8.854-3.749 3.751-6.702 8.126-8.854 13.125a38.973 38.973 0 00-2 5.906 1.485 1.485 0 01-1.438 1.124c-.68 0-1.272-.464-1.438-1.125a38.913 38.913 0 00-2-5.905c-2.151-5-5.103-9.375-8.854-13.125-3.75-3.749-8.125-6.702-13.125-8.854a38.973 38.973 0 00-5.905-2A1.485 1.485 0 010 32.448c0-.68.465-1.272 1.125-1.438a38.903 38.903 0 005.905-2c5-2.151 9.376-5.104 13.125-8.854 3.75-3.749 6.703-8.125 8.855-13.125a38.972 38.972 0 001.999-5.905A1.485 1.485 0 0132.447 0z" fill="#000"/><path d="M32.447 0c.68 0 1.273.465 1.439 1.125a38.904 38.904 0 001.999 5.905c2.152 5 5.105 9.376 8.854 13.125 3.751 3.75 8.126 6.703 13.125 8.855a38.98 38.98 0 005.906 1.999c.66.166 1.124.758 1.124 1.438 0 .68-.464 1.273-1.125 1.439a38.902 38.902 0 00-5.905 1.999c-5 2.152-9.375 5.105-13.125 8.854-3.749 3.751-6.702 8.126-8.854 13.125a38.973 38.973 0 00-2 5.906 1.485 1.485 0 01-1.438 1.124c-.68 0-1.272-.464-1.438-1.125a38.913 38.913 0 00-2-5.905c-2.151-5-5.103-9.375-8.854-13.125-3.75-3.749-8.125-6.702-13.125-8.854a38.973 38.973 0 00-5.905-2A1.485 1.485 0 010 32.448c0-.68.465-1.272 1.125-1.438a38.903 38.903 0 005.905-2c5-2.151 9.376-5.104 13.125-8.854 3.75-3.749 6.703-8.125 8.855-13.125a38.972 38.972 0 001.999-5.905A1.485 1.485 0 0132.447 0z" fill="url(#prefix__paint0_linear_2001_67)"/></mask><g mask="url(#maskme)"><g filter="url(#prefix__filter0_f_2001_67)"><path d="M-5.859 50.734c7.498 2.663 16.116-2.33 19.249-11.152 3.133-8.821-.406-18.131-7.904-20.794-7.498-2.663-16.116 2.33-19.25 11.151-3.132 8.822.407 18.132 7.905 20.795z" fill="#FFE432"/></g><g filter="url(#prefix__filter1_f_2001_67)"><path d="M27.433 21.649c10.3 0 18.651-8.535 18.651-19.062 0-10.528-8.35-19.062-18.651-19.062S8.78-7.94 8.78 2.587c0 10.527 8.35 19.062 18.652 19.062z" fill="#FC413D"/></g><g filter="url(#prefix__filter2_f_2001_67)"><path d="M20.184 82.608c10.753-.525 18.918-12.244 18.237-26.174-.68-13.93-9.95-24.797-20.703-24.271C6.965 32.689-1.2 44.407-.519 58.337c.681 13.93 9.95 24.797 20.703 24.271z" fill="#00B95C"/></g><g filter="url(#prefix__filter3_f_2001_67)"><path d="M20.184 82.608c10.753-.525 18.918-12.244 18.237-26.174-.68-13.93-9.95-24.797-20.703-24.271C6.965 32.689-1.2 44.407-.519 58.337c.681 13.93 9.95 24.797 20.703 24.271z" fill="#00B95C"/></g><g filter="url(#prefix__filter4_f_2001_67)"><path d="M30.954 74.181c9.014-5.485 11.427-17.976 5.389-27.9-6.038-9.925-18.241-13.524-27.256-8.04-9.015 5.486-11.428 17.977-5.39 27.902 6.04 9.924 18.242 13.523 27.257 8.038z" fill="#00B95C"/></g><g filter="url(#prefix__filter5_f_2001_67)"><path d="M67.391 42.993c10.132 0 18.346-7.91 18.346-17.666 0-9.757-8.214-17.667-18.346-17.667s-18.346 7.91-18.346 17.667c0 9.757 8.214 17.666 18.346 17.666z" fill="#3186FF"/></g><g filter="url(#prefix__filter6_f_2001_67)"><path d="M-13.065 40.944c9.33 7.094 22.959 4.869 30.442-4.972 7.483-9.84 5.987-23.569-3.343-30.663C4.704-1.786-8.924.439-16.408 10.28c-7.483 9.84-5.986 23.57 3.343 30.664z" fill="#FBBC04"/></g><g filter="url(#prefix__filter7_f_2001_67)"><path d="M34.74 51.43c11.135 7.656 25.896 5.524 32.968-4.764 7.073-10.287 3.779-24.832-7.357-32.488C49.215 6.52 34.455 8.654 27.382 18.94c-7.072 10.288-3.779 24.833 7.357 32.49z" fill="#3186FF"/></g><g filter="url(#prefix__filter8_f_2001_67)"><path d="M54.984-2.336c2.833 3.852-.808 11.34-8.131 16.727-7.324 5.387-15.557 6.631-18.39 2.78-2.833-3.853.807-11.342 8.13-16.728 7.324-5.387 15.558-6.631 18.39-2.78z" fill="#749BFF"/></g><g filter="url(#prefix__filter9_f_2001_67)"><path d="M31.727 16.104C43.053 5.598 46.94-8.626 40.41-15.666c-6.53-7.04-21.006-4.232-32.332 6.274s-15.214 24.73-8.683 31.77c6.53 7.04 21.006 4.232 32.332-6.274z" fill="#FC413D"/></g><g filter="url(#prefix__filter10_f_2001_67)"><path d="M8.51 53.838c6.732 4.818 14.46 5.55 17.262 1.636 2.802-3.915-.384-10.994-7.116-15.812-6.731-4.818-14.46-5.55-17.261-1.636-2.802 3.915.383 10.994 7.115 15.812z" fill="#FFEE48"/></g></g><defs><filter id="prefix__filter0_f_2001_67" x="-19.824" y="13.152" width="39.274" height="43.217" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="2.46" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter1_f_2001_67" x="-15.001" y="-40.257" width="84.868" height="85.688" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="11.891" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter2_f_2001_67" x="-20.776" y="11.927" width="79.454" height="90.916" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter3_f_2001_67" x="-20.776" y="11.927" width="79.454" height="90.916" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter4_f_2001_67" x="-19.845" y="15.459" width="79.731" height="81.505" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter5_f_2001_67" x="29.832" y="-11.552" width="75.117" height="73.758" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="9.606" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter6_f_2001_67" x="-38.583" y="-16.253" width="78.135" height="78.758" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="8.706" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter7_f_2001_67" x="8.107" y="-5.966" width="78.877" height="77.539" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="7.775" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter8_f_2001_67" x="13.587" y="-18.488" width="56.272" height="51.81" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="6.957" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter9_f_2001_67" x="-15.526" y="-31.297" width="70.856" height="69.306" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="5.876" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter10_f_2001_67" x="-14.168" y="20.964" width="55.501" height="51.571" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="7.273" result="effect1_foregroundBlur_2001_67"/></filter><linearGradient id="prefix__paint0_linear_2001_67" x1="18.447" y1="43.42" x2="52.153" y2="15.004" gradientUnits="userSpaceOnUse"><stop stop-color="#4893FC"/><stop offset=".27" stop-color="#4893FC"/><stop offset=".777" stop-color="#969DFF"/><stop offset="1" stop-color="#BD99FE"/></linearGradient></defs></svg></div>
+        <div>支持思考推理、联网搜索、图片与 PDF 理解</div>
+        <!-- 快捷提问 chips：点击后填入输入框 -->
+        <div class="chips">
+          <div class="chip">打工人攒多少钱可以躺平？</div>
+          <div class="chip">今天 A 股行情如何？</div>
+          <div class="chip">帮我总结这个 PDF 的要点</div>
+          <div class="chip">当前热映的电影有哪些？</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========== 模块：输入区 ========== -->
+    <div class="composer-wrap">
+      <!-- 输入面板 -->
+      <div class="composer" id="composer">
+        <!-- 待发送附件预览 -->
+        <div class="previews" id="previews" style="display: none"></div>
+        <!-- 问题输入框 -->
+        <textarea id="input" rows="3" placeholder="请输入您的问题，按 Enter 发送...（Shift+Enter 换行，↑↓ 切换历史）"></textarea>
+        <!-- 工具栏 -->
+        <div class="toolbar">
+          <!-- 上传文件按钮 -->
+          <button class="tool-btn round" id="attachBtn" title="上传文件">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+            </svg>
+          </button>
+          <!-- 隐藏的文件选择器（由上传按钮触发） -->
+          <input type="file" id="fileInput" multiple accept="image/*,application/pdf,text/*" style="display: none" />
+
+          <!-- 模型选择（自定义下拉，选项旁展示思考 / 联网能力） -->
+          <div class="model-picker" id="modelPicker">
+            <button type="button" class="model-select" id="modelSelectBtn" title="选择模型" aria-haspopup="listbox" aria-expanded="false">
+              <span class="model-select-label" id="modelSelectLabel">2.5 Flash-Lite</span>
+            </button>
+            <div class="model-menu" id="modelMenu" role="listbox"></div>
+            <select id="modelSelect" hidden>
+              <option value="gemma-4-26b-a4b-it">Gemma 4 26B</option>
+              <option value="gemini-2.5-flash">2.5 Flash</option>
+              <option value="gemini-2.5-flash-lite" selected>2.5 Flash-Lite</option>
+              <option value="gemini-3.5-flash-lite">3.5 Flash-Lite</option>
+              <option value="gemini-3.1-flash-lite">3.1 Flash-Lite</option>
+              <option value="gemini-helium">4 Helium</option>
+              <option value="gemini-4-hydrogen">4 Hydrogen</option>
+              <option value="gemini-3.8-flash">3.8 Flash</option>
+              <option value="gemini-3.6-flash">3.6 Flash</option>
+              <option value="gemini-3-flash-preview">3.0 Flash</option>
+            </select>
+          </div>
+
+          <!-- 思考模式开关 -->
+          <button class="tool-btn" id="thinkBtn" title="思考模式">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(2.5 0)">
+                <path
+                  d="M9.5 2A5.5 5.5 0 0 0 4 7.5c0 1.6.7 3 1.8 4 .5.5.7 1 .7 1.7V15h6v-1.8c0-.7.2-1.2.7-1.7 1.1-1 1.8-2.4 1.8-4A5.5 5.5 0 0 0 9.5 2Z" />
+                <path d="M7 18h5M8 21h3" />
+              </g>
+            </svg>
+            <span class="label">思考</span>
+          </button>
+
+          <!-- 联网搜索开关 -->
+          <button class="tool-btn active" id="searchBtn" title="联网搜索">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" />
+            </svg>
+            <span class="label">联网</span>
+          </button>
+
+          <div class="spacer"></div>
+
+          <!-- 发送 / 停止按钮：空闲时发送，流式输出时停止 -->
+          <button class="send-btn" id="sendBtn" disabled title="发送">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Markdown 解析库 -->
+  <script src="./marked.min.js?v=2"></script>
+  <!-- 代码高亮库 -->
+  <script src="./highlight.min.js?v=2"></script>
+  <!-- ========== 页面主逻辑 ========== -->
+  <script>
+    const API_URL = "https://agent.jasonbai.dpdns.org/api/chat";
+
+    // 根据 id 快捷获取 DOM 元素
+    const el = (id) => document.getElementById(id);
+    // 页面主要 DOM 引用
+    const messagesEl = el("messages");
+    const welcomeEl = el("welcome");
+    const inputEl = el("input");
+    const sendBtn = el("sendBtn");
+    const attachBtn = el("attachBtn");
+    const fileInput = el("fileInput");
+    const previewsEl = el("previews");
+    const modelSelect = el("modelSelect");
+    const modelPicker = el("modelPicker");
+    const modelSelectBtn = el("modelSelectBtn");
+    const modelSelectLabel = el("modelSelectLabel");
+    const modelMenu = el("modelMenu");
+    const thinkBtn = el("thinkBtn");
+    const searchBtn = el("searchBtn");
+    const newChatBtn = el("newChat");
+
+    // 对话状态
+    let history = []; // [{role, text, files:[{name,mimeType,data}]}]
+    let pendingFiles = []; // 待发送附件
+    let streaming = false; // 是否正在接收流式回复
+    let abortCtrl = null; // 用于中止当前请求
+    let promptCursor = -1; // -1 表示当前草稿，其余为提示词历史下标
+    let promptDraft = ""; // 开始回溯历史前，输入框里的草稿
+
+    marked.setOptions({ gfm: true, breaks: true });
+
+    // ---------- 输入框自适应高度 ----------
+    // 按内容自动撑高输入框（最高 200px），并刷新发送按钮状态
+    function autoGrow() {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+      updateSendState();
+    }
+    inputEl.addEventListener("input", () => {
+      promptCursor = -1; // 用户手动改字后，退出历史回溯
+      autoGrow();
+    });
+
+    // 根据输入内容、附件和流式状态，决定发送按钮是否可点击
+    function updateSendState() {
+      const hasContent = inputEl.value.trim() || pendingFiles.length;
+      sendBtn.disabled = !hasContent && !streaming;
+    }
+
+    // 从对话历史中取出用户发过的文本，供上下键回溯
+    function userPrompts() {
+      return history.filter((m) => m.role === "user" && m.text).map((m) => m.text);
+    }
+
+    // 把文本填进输入框，光标移到末尾并自适应高度
+    function fillInput(text) {
+      inputEl.value = text;
+      autoGrow();
+      const end = text.length;
+      inputEl.setSelectionRange(end, end);
+    }
+
+    // 判断当前光标是否在输入框第一行（用于 ↑ 回溯历史）
+    function onFirstLine() {
+      return inputEl.value.lastIndexOf("\n", inputEl.selectionStart - 1) === -1;
+    }
+
+    // 按方向在历史提问中切换：dir=-1 更早，dir=1 更新；越界则回到当前草稿
+    function recallPrompt(dir) {
+      const prompts = userPrompts();
+      if (!prompts.length) return false;
+
+      // 首次回溯：记下当前草稿，并把游标放到“最新一条之后”
+      if (promptCursor < 0) {
+        promptDraft = inputEl.value;
+        promptCursor = prompts.length;
+      }
+
+      const next = promptCursor + dir;
+      if (next < 0) return true; // 已经是最早一条，不再继续往前
+      // 越过最新一条：退出回溯，恢复草稿
+      if (next >= prompts.length) {
+        promptCursor = -1;
+        fillInput(promptDraft);
+        return true;
+      }
+
+      promptCursor = next;
+      fillInput(prompts[promptCursor]);
+      return true;
+    }
+
+    // 清空历史提问回溯状态
+    function resetPromptRecall() {
+      promptCursor = -1;
+      promptDraft = "";
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.isComposing) return; // 中文输入法组合中不拦截按键
+
+      // Enter 发送，Shift+Enter 换行
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!streaming) sendMessage();
+        return;
+      }
+
+      // ↑：在第一行或已处于回溯时，切到更早的历史提问
+      if (e.key === "ArrowUp" && !e.altKey && !e.metaKey && !e.ctrlKey) {
+        if (promptCursor >= 0 || onFirstLine()) {
+          if (recallPrompt(-1)) e.preventDefault();
+        }
+        return;
+      }
+
+      // ↓：仅在回溯过程中切到更新的提问，或回到草稿
+      if (e.key === "ArrowDown" && !e.altKey && !e.metaKey && !e.ctrlKey) {
+        if (promptCursor >= 0) {
+          if (recallPrompt(1)) e.preventDefault();
+        }
+        return;
+      }
+    });
+
+    // ---------- 工具按钮 ----------
+    thinkBtn.addEventListener("click", () => thinkBtn.classList.toggle("active"));
+    searchBtn.addEventListener("click", () => searchBtn.classList.toggle("active"));
+
+    // Gemini 2 与 Gemma 4 支持 Google Search grounding，切换到这些模型时展示联网并默认开启
+    function supportsSearch(model) {
+      const id = model || "";
+      return /^gemini-2/.test(id) || /^gemma-/.test(id);
+    }
+
+    // Gemma 4 26B 思考关不掉：不提供开关，请求里固定打开并展示思考内容
+    function thinkingLockedOn(model) {
+      return (model || "") === "gemma-4-26b-a4b-it";
+    }
+
+    // Lite 与 Gemma 4 26B 不展示思考按钮
+    function showsThinking(model) {
+      const id = model || "";
+      if (thinkingLockedOn(id) || /lite/i.test(id)) return false;
+      return true;
+    }
+
+    // 列表图标：Lite 无思考；Gemma 虽关不掉开关，但仍支持思考
+    function supportsThinking(model) {
+      return !/lite/i.test(model || "");
+    }
+
+    const CAP_ICON_THINK =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2.5 0)"><path d="M9.5 2A5.5 5.5 0 0 0 4 7.5c0 1.6.7 3 1.8 4 .5.5.7 1 .7 1.7V15h6v-1.8c0-.7.2-1.2.7-1.7 1.1-1 1.8-2.4 1.8-4A5.5 5.5 0 0 0 9.5 2Z"/><path d="M7 18h5M8 21h3"/></g></svg>';
+    const CAP_ICON_SEARCH =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20"/></svg>';
+
+    function capIconsHtml(model) {
+      let html = "";
+      if (supportsThinking(model)) {
+        html += `<span class="model-cap think" title="支持思考">${CAP_ICON_THINK}</span>`;
+      }
+      if (supportsSearch(model)) {
+        html += `<span class="model-cap search" title="支持联网">${CAP_ICON_SEARCH}</span>`;
+      }
+      return html;
+    }
+
+    function renderModelMenu() {
+      const current = modelSelect.value;
+      modelMenu.innerHTML = Array.from(modelSelect.options).map((opt) => {
+        const active = opt.value === current ? " active" : "";
+        return `<button type="button" class="model-option${active}" role="option" data-value="${opt.value}" aria-selected="${opt.value === current}">
+          <span class="model-option-name">${opt.textContent}</span>
+          <span class="model-caps">${capIconsHtml(opt.value)}</span>
+        </button>`;
+      }).join("");
+      const selected = modelSelect.selectedOptions[0];
+      modelSelectLabel.textContent = selected ? selected.textContent : current;
+    }
+
+    function setModelPickerOpen(open) {
+      modelPicker.classList.toggle("open", open);
+      modelSelectBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    modelSelectBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setModelPickerOpen(!modelPicker.classList.contains("open"));
+    });
+
+    modelMenu.addEventListener("click", (e) => {
+      const opt = e.target.closest(".model-option");
+      if (!opt) return;
+      modelSelect.value = opt.dataset.value;
+      renderModelMenu();
+      setModelPickerOpen(false);
+      modelSelect.dispatchEvent(new Event("change"));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!modelPicker.contains(e.target)) setModelPickerOpen(false);
+    });
+
+    // 按当前模型同步思考 / 联网按钮
+    function syncToolBtnsByModel() {
+      const model = modelSelect.value;
+      if (showsThinking(model)) {
+        thinkBtn.style.display = "";
+      } else {
+        thinkBtn.classList.remove("active");
+        thinkBtn.style.display = "none";
+      }
+      if (supportsSearch(model)) {
+        searchBtn.style.display = "";
+        searchBtn.classList.add("active");
+      } else {
+        searchBtn.classList.remove("active");
+        searchBtn.style.display = "none";
+      }
+    }
+
+    modelSelect.addEventListener("change", syncToolBtnsByModel);
+    renderModelMenu();
+    syncToolBtnsByModel();
+
+    // ---------- 附件处理 ----------
+    attachBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      for (const f of e.target.files) addFile(f);
+      fileInput.value = ""; // 清空，以便再次选择同一文件
+    });
+
+    // 粘贴导入：从剪贴板取出文件并加入待发送列表
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.kind === "file") {
+          const f = it.getAsFile();
+          if (f) {
+            addFile(f);
+            e.preventDefault();
+          }
+        }
+      }
+    });
+
+    // 把文件读成不含 data URL 前缀的 Base64 字符串
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).split(",")[1]);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    // 校验大小后把文件加入待发送列表，并刷新预览
+    async function addFile(file) {
+      if (file.size > 18 * 1024 * 1024) {
+        alert("文件过大（需小于 18MB）：" + file.name);
+        return;
+      }
+      const data = await fileToBase64(file);
+      const isImg = file.type.startsWith("image/");
+      const item = {
+        name: file.name || (isImg ? "image.png" : "file"),
+        mimeType: file.type || "application/octet-stream",
+        data,
+        preview: isImg ? `data:${file.type};base64,${data}` : null,
+      };
+      pendingFiles.push(item);
+      renderPreviews();
+      updateSendState();
+    }
+
+    // 根据 pendingFiles 渲染输入区附件预览芯片
+    function renderPreviews() {
+      previewsEl.style.display = pendingFiles.length ? "flex" : "none";
+      previewsEl.innerHTML = "";
+      pendingFiles.forEach((f, i) => {
+        const chip = document.createElement("div");
+        chip.className = "preview-chip";
+        chip.innerHTML = f.preview
+          ? `<img src="${f.preview}" alt=""><span class="fname">${escapeHtml(f.name)}</span>`
+          : `<span>📄</span><span class="fname">${escapeHtml(f.name)}</span>`;
+        const rm = document.createElement("span");
+        rm.className = "rm";
+        rm.textContent = "×";
+        rm.onclick = () => {
+          pendingFiles.splice(i, 1);
+          renderPreviews();
+          updateSendState();
+        };
+        chip.appendChild(rm);
+        previewsEl.appendChild(chip);
+      });
+    }
+
+    // 用户提问气泡：复制原文 / 重试该轮（截断后续对话后重新发送）
+    messagesEl.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest(".msg.user .act-copy");
+      const retryBtn = e.target.closest(".msg.user .act-retry");
+      if (!copyBtn && !retryBtn) return;
+
+      const msgEl = e.target.closest(".msg.user");
+      if (!msgEl) return;
+      const bubble = msgEl.querySelector(".bubble");
+      const text = bubble ? bubble.textContent : "";
+
+      if (copyBtn) {
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+          const s = copyBtn.querySelector("span");
+          if (!s) return;
+          s.textContent = "已复制";
+          setTimeout(() => (s.textContent = "复制"), 1500);
+        });
+        return;
+      }
+
+      if (retryBtn) {
+        if (streaming) return;
+        const idx = Number(msgEl.dataset.histIndex);
+        if (!Number.isFinite(idx) || idx < 0) return;
+        const rec = history[idx];
+        const files = rec && Array.isArray(rec.files)
+          ? rec.files.map((f, i) => {
+              const mime = f.mimeType || "application/octet-stream";
+              return {
+                name: f.name || (mime.startsWith("image/") ? "image.png" : `附件${i + 1}`),
+                mimeType: mime,
+                data: f.data,
+                preview: mime.startsWith("image/") && f.data ? `data:${mime};base64,${f.data}` : null,
+              };
+            })
+          : [];
+        let node = msgEl;
+        while (node) {
+          const next = node.nextElementSibling;
+          node.remove();
+          node = next;
+        }
+        history.splice(idx);
+        sendMessage({ text, files });
+      }
+    });
+
+    // ---------- 欢迎语快捷 chip ----------
+    welcomeEl.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        inputEl.value = c.textContent;
+        autoGrow();
+        inputEl.focus();
+      });
+    });
+
+    // 清空当前对话，回到欢迎页（流式输出中不可点）
+    newChatBtn.addEventListener("click", () => {
+      if (streaming) return;
+      history = [];
+      pendingFiles = [];
+      resetPromptRecall();
+      messagesEl.innerHTML = "";
+      messagesEl.appendChild(welcomeEl);
+      welcomeEl.style.display = "";
+      renderPreviews();
+      updateSendState();
+    });
+
+    // ---------- 工具函数 ----------
+    // 转义 HTML 特殊字符，防止插入 DOM 时注入
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    }
+    // 将消息列表滚动到底部
+    function scrollToBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    // 从 URL 中取出主机名，并去掉 www. 前缀
+    function hostname(uri) {
+      try {
+        return new URL(uri).hostname.replace(/^www\./, "");
+      } catch {
+        return uri;
+      }
+    }
+
+    // 判断主机名是否属于 Google / Vertex 相关域名
+    function isGoogleHost(host) {
+      return /(^|\.)google\./i.test(host) || /vertexaisearch\.cloud\.google\.com$/i.test(host) || /googleusercontent\.com$/i.test(host);
+    }
+
+    // 从 Google / Vertex 跳转链接中取出真实目标地址
+    function unwrapSourceUrl(uri) {
+      if (!uri) return uri;
+      try {
+        const u = new URL(uri);
+        const keys = ["q", "url", "u", "target", "destination"];
+        // 优先按常见跳转参数名解开内层 URL
+        for (const key of keys) {
+          const v = u.searchParams.get(key);
+          if (v && /^https?:\/\//i.test(v)) {
+            const inner = unwrapSourceUrl(v);
+            try {
+              if (!isGoogleHost(new URL(inner).hostname)) return inner;
+            } catch {
+              return inner;
+            }
+          }
+        }
+        // 找不到已知参数时，扫描所有 query 值里的 http(s) 链接
+        for (const [, v] of u.searchParams) {
+          if (v && /^https?:\/\//i.test(v)) {
+            try {
+              const innerHost = new URL(v).hostname;
+              if (!isGoogleHost(innerHost)) return unwrapSourceUrl(v);
+            } catch { }
+          }
+        }
+      } catch { }
+      return uri;
+    }
+
+    // 生成来源条目的展示文案：只显示前半段（标题/真实域名），链接仍用完整 URI
+    function sourceLabel(uri, title, domain) {
+      const real = unwrapSourceUrl(uri);
+      let host = hostname(real);
+      // 解开后仍是 Google 域名时，改用接口给的真实 domain
+      if (isGoogleHost(host) && domain && !isGoogleHost(domain.replace(/^www\./, ""))) {
+        host = domain.replace(/^www\./, "");
+      }
+      let t = (title || "").trim();
+      if (/^https?:\/\//i.test(t)) t = hostname(unwrapSourceUrl(t));
+      if (t && !isGoogleHost(t)) return t;
+      return host || real;
+    }
+
+    // 把 Markdown 渲染进容器；流式思考可关掉高亮/复制，减轻中间帧开销
+    function renderMarkdown(container, text, opts = {}) {
+      const highlight = opts.highlight !== false;
+      const copy = opts.copy !== false;
+      container.innerHTML = marked.parse(text || "");
+      if (!highlight && !copy) return;
+      container.querySelectorAll("pre code").forEach((block) => {
+        if (highlight) {
+          try {
+            hljs.highlightElement(block);
+          } catch (_) { }
+        }
+        if (!copy) return;
+        const pre = block.parentElement;
+        if (pre && !pre.querySelector(".code-copy")) {
+          const btn = document.createElement("button");
+          btn.className = "code-copy";
+          btn.textContent = "复制";
+          btn.onclick = () => {
+            navigator.clipboard.writeText(block.innerText);
+            btn.textContent = "已复制";
+            setTimeout(() => (btn.textContent = "复制"), 1500);
+          };
+          pre.appendChild(btn);
+        }
+      });
+    }
+
+    // ---------- 消息 DOM 构建 ----------
+    // 在消息区追加一条用户气泡（含附件预览）
+    function addUserMessage(text, files) {
+      welcomeEl.style.display = "none";
+      const msg = document.createElement("div");
+      msg.className = "msg user";
+      let attachHtml = "";
+      if (files && files.length) {
+        attachHtml =
+          `<div class="attach-list">` +
+          files
+            .map((f) =>
+              f.preview
+                ? `<div class="attach-item"><img src="${f.preview}" alt=""><span class="name">${escapeHtml(f.name)}</span></div>`
+                : `<div class="attach-item">📄 <span class="name">${escapeHtml(f.name)}</span></div>`,
+            )
+            .join("") +
+          `</div>`;
+      }
+      msg.innerHTML = `
+        <div class="avatar me">我</div>
+        <div class="bubble-wrap">
+          ${text ? `<div class="bubble">${escapeHtml(text)}</div>` : ""}
+          ${attachHtml}
+          <div class="user-actions">
+            <button type="button" class="act-btn act-copy">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>复制</span>
+            </button>
+            <button type="button" class="act-btn act-retry">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>重试</span>
+            </button>
+          </div>
+        </div>`;
+      messagesEl.appendChild(msg);
+      scrollToBottom();
+      return msg;
+    }
+
+    // 在消息区追加一条空的 AI 气泡（思考区 / 正文 / 操作栏 / 来源），并返回各子节点引用
+    function addAiMessage() {
+      welcomeEl.style.display = "none";
+      const msg = document.createElement("div");
+      msg.className = "msg ai";
+      msg.innerHTML = `
+        <div class="avatar ai">智</div>
+        <div class="bubble-wrap">
+          <div class="thinking" open style="display:none;">
+            <summary>
+              <span class="think-dot"></span>
+              <span class="think-label">思考中…</span>
+              <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </summary>
+            <div class="think-body md"></div>
+          </div>
+          <div class="bubble"><div class="md"></div><span class="typing-dots"><span></span><span></span><span></span></span></div>
+          <div class="msg-actions" style="display:none;"></div>
+          <div class="sources" style="display:none;"></div>
+        </div>`;
+      messagesEl.appendChild(msg);
+      scrollToBottom();
+      // 点击 summary 折叠/展开思考内容，并旋转箭头
+      const thinkingEl = msg.querySelector(".thinking");
+      thinkingEl?.querySelector("summary")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (thinkingEl.hasAttribute("open")) {
+          thinkingEl.removeAttribute("open");
+        } else {
+          thinkingEl.setAttribute("open", "");
+        }
+      });
+      // 把后续流式更新要用到的节点一次性查出来
+      return {
+        root: msg,
+        thinkingBox: msg.querySelector(".thinking"),
+        thinkLabel: msg.querySelector(".think-label"),
+        thinkBody: msg.querySelector(".think-body"),
+        bubble: msg.querySelector(".bubble"),
+        md: msg.querySelector(".bubble .md"),
+        cursor: msg.querySelector(".typing-dots"),
+        sources: msg.querySelector(".sources"),
+        actions: msg.querySelector(".msg-actions"),
+      };
+    }
+
+    // ---------- 发送 ----------
+    // 发送当前输入与附件，创建 AI 气泡，并按 SSE 事件流式更新思考 / 正文 / 来源
+    async function sendMessage(override) {
+      const text = override ? (override.text || "").trim() : inputEl.value.trim();
+      const files = override ? (override.files || []).slice() : pendingFiles.slice();
+      if (!text && !files.length) return;
+      if (streaming) return;
+
+      const userMsg = addUserMessage(text, files);
+      history.push({
+        role: "user",
+        text,
+        files: files.map((f) => ({ name: f.name, mimeType: f.mimeType, data: f.data })),
+      });
+      if (userMsg) userMsg.dataset.histIndex = String(history.length - 1);
+
+      // 清空输入
+      inputEl.value = "";
+      autoGrow();
+      pendingFiles = [];
+      renderPreviews();
+      resetPromptRecall();
+
+      const ui = addAiMessage();
+      startStreaming();
+
+      const useThinking =
+        thinkingLockedOn(modelSelect.value) ||
+        (showsThinking(modelSelect.value) && thinkBtn.classList.contains("active"));
+      const useSearch = supportsSearch(modelSelect.value) && searchBtn.classList.contains("active");
+      if (!useThinking) ui.thinkingBox.remove();
+
+      const payload = {
+        model: modelSelect.value,
+        thinking: useThinking,
+        search: useSearch,
+        messages: history,
+      };
+
+      let thoughtText = "";
+      let answerText = "";
+      const sourceMap = new Map(); // 用真实 URL 去重来源
+      let thoughtRaf = 0;
+
+      // 把已累积的思考文本渲染进思考区，并滚到最新；流式中关闭高亮以减轻开销
+      const paintThought = (highlight) => {
+        thoughtRaf = 0;
+        if (!ui.thinkBody) return;
+        renderMarkdown(ui.thinkBody, thoughtText, { highlight: !!highlight, copy: false });
+        ui.thinkBody.scrollTop = ui.thinkBody.scrollHeight;
+      };
+
+      abortCtrl = new AbortController();
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: abortCtrl.signal,
+        });
+        if (!resp.ok || !resp.body) throw new Error("网络请求失败: " + resp.status);
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        // 按行解析 SSE：data: {...}\n
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let idx;
+          while ((idx = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, idx).trim();
+            buffer = buffer.slice(idx + 1);
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr) continue;
+            let evt;
+            try {
+              evt = JSON.parse(jsonStr);
+            } catch {
+              continue; // 半包或非法 JSON 先跳过，等后续行补齐
+            }
+
+            if (evt.type === "thought") {
+              // 思考增量：先展示思考区，再用 rAF 节流渲染
+              if (ui.thinkingBox) {
+                ui.thinkingBox.style.display = "";
+                thoughtText += evt.text;
+                if (!thoughtRaf) thoughtRaf = requestAnimationFrame(() => paintThought(false));
+              }
+              scrollToBottom();
+            } else if (evt.type === "text") {
+              // 正文增量：立即渲染 Markdown，并去掉等待三点
+              answerText += evt.text;
+              if (ui.cursor) {
+                ui.cursor.remove();
+                ui.cursor = null;
+              }
+              renderMarkdown(ui.md, answerText);
+              scrollToBottom();
+            } else if (evt.type === "grounding") {
+              // 搜索来源：解开跳转链接后按真实 URL 去重
+              for (const c of evt.chunks) {
+                if (!c.uri) continue;
+                const real = unwrapSourceUrl(c.uri);
+                sourceMap.set(real, { title: c.title || real, domain: c.domain || "" });
+              }
+            } else if (evt.type === "error") {
+              answerText += (answerText ? "\n\n" : "") + "⚠️ " + evt.text;
+              renderMarkdown(ui.md, answerText);
+            } else if (evt.type === "done") {
+              // 结束
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          answerText += (answerText ? "\n\n" : "") + "⚠️ " + (err.message || "请求出错");
+          renderMarkdown(ui.md, answerText);
+        }
+      } finally {
+        // 取消未执行的思考帧，终态再开一次高亮
+        if (thoughtRaf) cancelAnimationFrame(thoughtRaf);
+        if (ui.thinkBody && thoughtText) paintThought(true);
+        finishStreaming(ui, thoughtText, answerText, sourceMap);
+      }
+    }
+
+    // 流式结束后收尾：去掉光标、折叠思考、渲染来源、挂上复制按钮、写入历史
+    function finishStreaming(ui, thoughtText, answerText, sourceMap) {
+      ui.cursor && ui.cursor.remove();
+
+      // 思考完成：保持默认展开 + 更新标签，用户可点击 summary 折叠
+      if (ui.thinkingBox && thoughtText) {
+        ui.thinkLabel.textContent = "已深度思考";
+        ui.thinkingBox.setAttribute("open", "");
+      } else if (ui.thinkingBox && !thoughtText) {
+        ui.thinkingBox.remove();
+      }
+
+      // 来源链接
+      if (sourceMap.size) {
+        let i = 0;
+        ui.sources.style.display = "flex";
+        ui.sources.innerHTML = `<div class="title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg>
+          搜索来源 (${sourceMap.size})</div>`;
+        for (const [uri, meta] of sourceMap) {
+          i++;
+          const title = meta && typeof meta === "object" ? meta.title : meta;
+          const domain = meta && typeof meta === "object" ? meta.domain : "";
+          const a = document.createElement("a");
+          a.href = uri;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<span class="num">${i}</span><span class="src-title">${escapeHtml(sourceLabel(uri, title, domain))}</span>`;
+          ui.sources.appendChild(a);
+        }
+      }
+
+      // 复制按钮
+      if (answerText) {
+        ui.actions.style.display = "flex";
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "act-btn";
+        copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span>`;
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(answerText);
+          const s = copyBtn.querySelector("span");
+          s.textContent = "已复制";
+          setTimeout(() => (s.textContent = "复制"), 1500);
+        };
+        ui.actions.appendChild(copyBtn);
+
+        history.push({ role: "model", text: answerText });
+      }
+
+      stopStreaming();
+    }
+
+    // 进入流式发送状态，发送按钮切换为停止
+    function startStreaming() {
+      streaming = true;
+      sendBtn.classList.add("stop");
+      sendBtn.disabled = false;
+      sendBtn.innerHTML = `<span class="stop-icon"><span class="stop-ring"></span><span class="stop-square"></span></span>`;
+    }
+    // 退出流式状态，恢复发送按钮图标并刷新可用状态
+    function stopStreaming() {
+      streaming = false;
+      abortCtrl = null;
+      sendBtn.classList.remove("stop");
+      sendBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>`;
+      updateSendState();
+    }
+
+    sendBtn.addEventListener("click", () => {
+      if (streaming) {
+        abortCtrl && abortCtrl.abort(); // 流式中点击即中止请求
+        return;
+      }
+      sendMessage();
+    });
+
+    updateSendState();
+  </script>
+</body>
+
+</html>
